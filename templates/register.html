@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Register - AI Object Detection System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card auth-card p-4">
+      <h3 class="text-center fw-bold mb-1"><i class="bi bi-person-plus-fill text-primary"></i> Create Account</h3>
+      <p class="text-center text-secondary mb-4">Register to start detecting objects</p>
+      <form method="POST" novalidate>
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-control" required autofocus>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email (optional)</label>
+          <input type="email" name="email" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" required minlength="4">
+        </div>
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-person-check-fill"></i> Register</button>
+      </form>
+      <p class="text-center small mt-3 mb-0">
+        Already have an account? <a href="{{ url_for('login') }}">Login here</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

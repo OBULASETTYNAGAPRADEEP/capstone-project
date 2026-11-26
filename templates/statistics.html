@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Model Statistics - AI Object Detection System{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-bar-chart-fill text-primary"></i> Model &amp; Detection Statistics</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3 text-center stat-card">
+      <i class="bi bi-laptop fs-2 text-primary"></i>
+      <h4 class="fw-bold mt-2">{{ stats.class_counts.get('laptop', 0) }}</h4>
+      <p class="text-secondary small mb-0">Laptops Detected (You)</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 text-center stat-card">
+      <i class="bi bi-phone fs-2 text-success"></i>
+      <h4 class="fw-bold mt-2">{{ stats.class_counts.get('cell phone', 0) }}</h4>
+      <p class="text-secondary small mb-0">Mobile Phones Detected (You)</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 text-center stat-card">
+      <i class="bi bi-cup-straw fs-2 text-warning"></i>
+      <h4 class="fw-bold mt-2">{{ stats.class_counts.get('bottle', 0) }}</h4>
+      <p class="text-secondary small mb-0">Water Bottles Detected (You)</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-person-fill"></i> Your Statistics</h5>
+      <table class="table table-sm">
+        <tr><td class="text-secondary">Total Detections</td><td class="fw-semibold">{{ stats.total_detections }}</td></tr>
+        <tr><td class="text-secondary">Total Objects Found</td><td class="fw-semibold">{{ stats.total_objects }}</td></tr>
+        <tr><td class="text-secondary">Average Confidence</td><td class="fw-semibold">{{ (stats.avg_confidence * 100) | round(1) }}%</td></tr>
+        <tr><td class="text-secondary">Image Detections</td><td class="fw-semibold">{{ stats.images }}</td></tr>
+        <tr><td class="text-secondary">Video Detections</td><td class="fw-semibold">{{ stats.videos }}</td></tr>
+        <tr><td class="text-secondary">Webcam Detections</td><td class="fw-semibold">{{ stats.webcam }}</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-globe"></i> System-Wide Statistics</h5>
+      <table class="table table-sm">
+        <tr><td class="text-secondary">Total Detections (All Users)</td><td class="fw-semibold">{{ global_stats.total_detections }}</td></tr>
+        <tr><td class="text-secondary">Total Objects Found</td><td class="fw-semibold">{{ global_stats.total_objects }}</td></tr>
+        <tr><td class="text-secondary">Average Confidence</td><td class="fw-semibold">{{ (global_stats.avg_confidence * 100) | round(1) }}%</td></tr>
+      </table>
+    </div>
+
+    <div class="card p-4 mt-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-cpu"></i> Model Information</h5>
+      <table class="table table-sm">
+        <tr><td class="text-secondary">Architecture</td><td class="fw-semibold">YOLOv11n / YOLOv8n</td></tr>
+        <tr><td class="text-secondary">Framework</td><td class="fw-semibold">Ultralytics + PyTorch</td></tr>
+        <tr><td class="text-secondary">Input Size</td><td class="fw-semibold">640 x 640</td></tr>
+        <tr><td class="text-secondary">Target Classes</td><td class="fw-semibold">Laptop, Mobile Phone, Water Bottle</td></tr>
+        <tr><td class="text-secondary">Confidence Threshold</td><td class="fw-semibold">0.35</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

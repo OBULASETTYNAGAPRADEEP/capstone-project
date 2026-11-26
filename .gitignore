@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.pyc
+object_detection.db
+uploads/images/*
+uploads/videos/*
+outputs/images/*
+outputs/videos/*
+!uploads/images/.gitkeep
+!uploads/videos/.gitkeep
+!outputs/images/.gitkeep
+!outputs/videos/.gitkeep
+runs/
+*.log
+.DS_Store

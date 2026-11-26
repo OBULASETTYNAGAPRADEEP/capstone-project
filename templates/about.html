@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}About - AI Object Detection System{% endblock %}
+
+{% block content %}
+<div class="card p-4 p-md-5">
+  <h3 class="fw-bold mb-3"><i class="bi bi-info-circle-fill text-primary"></i> About This Project</h3>
+  <p>
+    The <strong>AI-Based Real-Time Object Detection System</strong> is a full-stack web application
+    that leverages the YOLO (You Only Look Once) family of deep learning models to detect three
+    everyday objects — <strong>laptops</strong>, <strong>mobile phones</strong>, and
+    <strong>water bottles</strong> — from uploaded images, uploaded videos, and live webcam feeds.
+  </p>
+  <p>
+    This project was built as a final-year engineering demonstration of applying computer vision
+    and full-stack web development together to build a practical, production-style AI application.
+  </p>
+
+  <h5 class="fw-bold mt-4 mb-2">Objectives</h5>
+  <ul>
+    <li>Provide an accessible web interface for real-time and batch object detection.</li>
+    <li>Demonstrate integration of a YOLO deep learning model with a Flask backend.</li>
+    <li>Store and visualize detection history using SQLite.</li>
+    <li>Offer a clean, responsive, dark-mode-enabled user interface with Bootstrap 5.</li>
+  </ul>
+
+  <h5 class="fw-bold mt-4 mb-2">Technology Stack</h5>
+  <div class="row">
+    <div class="col-md-6">
+      <ul>
+        <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript, Bootstrap 5</li>
+        <li><strong>Backend:</strong> Python, Flask</li>
+      </ul>
+    </div>
+    <div class="col-md-6">
+      <ul>
+        <li><strong>AI/CV:</strong> YOLOv11 / YOLOv8 (Ultralytics), OpenCV, NumPy</li>
+        <li><strong>Database:</strong> SQLite</li>
+      </ul>
+    </div>
+  </div>
+
+  <h5 class="fw-bold mt-4 mb-2">How Detection Works</h5>
+  <p>
+    Images and video frames are passed through a YOLO object detector pretrained on the COCO
+    dataset (which already includes laptop, cell phone, and bottle classes). Detections are
+    filtered to only the three target classes, annotated with bounding boxes and confidence
+    scores, and saved to the database for later review in the Detection History page.
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Re-ID Results - Object Detect AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+
+    {% if not metrics %}
+    <div class="card p-4 text-center">
+      <i class="bi bi-diagram-3 fs-1 text-secondary mb-2"></i>
+      <p class="mb-3">No re-ID run yet.</p>
+      <a href="{{ url_for('reid') }}" class="btn btn-primary">Run the Re-ID Pipeline</a>
+    </div>
+    {% else %}
+
+    <p class="eyebrow mb-2">pipeline results</p>
+    <h3 class="fw-bold mb-3"><i class="bi bi-diagram-3 text-primary"></i> Re-Identification Results</h3>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 h-100">
+          <div class="text-secondary small">Frames Processed</div>
+          <div class="fs-4 fw-bold">{{ metrics.frames_processed }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 h-100">
+          <div class="text-secondary small">Unique Tracks</div>
+          <div class="fs-4 fw-bold">{{ metrics.unique_tracks }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 h-100">
+          <div class="text-secondary small">Recall@1</div>
+          <div class="fs-4 fw-bold text-primary">{{ "%.1f"|format(metrics.recall_at_k.get('1', 0) * 100) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 h-100">
+          <div class="text-secondary small">mAP (Re-ID)</div>
+          <div class="fs-4 fw-bold text-primary">{{ "%.1f"|format(metrics.map_reid * 100) }}%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-4">
+      <table class="table table-sm mb-0">
+        <tbody>
+          <tr><td class="text-secondary">Video</td><td class="confidence-pill">{{ metrics.video }}</td></tr>
+          <tr><td class="text-secondary">Detector backend</td><td>{{ metrics.detector_backend }}</td></tr>
+          <tr><td class="text-secondary">Tracker backend</td><td>{{ metrics.tracker_backend }}</td></tr>
+          <tr><td class="text-secondary">Embedder backend</td><td>{{ metrics.embedder_backend }}</td></tr>
+          <tr><td class="text-secondary">Gallery / Query size</td><td>{{ metrics.gallery_size }} / {{ metrics.query_size }}</td></tr>
+          <tr>
+            <td class="text-secondary">Recall@K</td>
+            <td>
+              {% for k, v in metrics.recall_at_k.items() %}
+                <span class="confidence-pill me-1">@{{ k }}: {{ "%.1f"|format(v * 100) }}%</span>
+              {% endfor %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h5 class="fw-bold mb-3">Graphs</h5>
+    <div class="row g-4 mb-4">
+      {% for g in graphs %}
+      <div class="col-md-6">
+        <div class="card p-2">
+          <img src="{{ url_for('reid_graph', filename=g) }}" class="img-fluid rounded-2" alt="{{ g }}">
+          <div class="small text-secondary text-center mt-1 footer-log">{{ g }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <a href="{{ url_for('reid') }}" class="btn btn-outline-light"><i class="bi bi-arrow-repeat"></i> Run Another Video</a>
+
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

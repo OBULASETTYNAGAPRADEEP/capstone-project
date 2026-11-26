@@ -1,0 +1,23 @@
+flask==3.0.3
+werkzeug==3.0.3
+ultralytics==8.3.28
+opencv-python==4.10.0.84
+numpy>=1.26.4,<2.2
+pillow==10.4.0
+
+# Re-ID module (reid_system/) -- multi-object tracking + evaluation
+scipy>=1.10
+filterpy>=1.4
+matplotlib>=3.7
+scikit-learn>=1.3
+# Optional, for real DINOv2/CLIP embeddings in reid_system/embeddings/embedder.py
+# (falls back to a classical HOG+color-histogram embedder if not installed):
+# open-clip-torch>=2.24
+# torch>=2.2
+# torchvision>=0.17
+
+# IMPORTANT (Windows users):
+# Use Python 3.11 or 3.12. Python 3.13/3.14 do not yet have prebuilt
+# wheels for numpy/opencv/torch on many systems, which forces pip to
+# compile from source and fails without Visual Studio Build Tools.
+# Check your version with: python --version

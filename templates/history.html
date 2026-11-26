@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Detection History - AI Object Detection System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <h3 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary"></i> Detection History</h3>
+  <a href="{{ url_for('export_history') }}" class="btn btn-success">
+    <i class="bi bi-file-earmark-arrow-down"></i> Export to CSV
+  </a>
+</div>
+
+<div class="card p-3">
+  {% if records %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle" id="historyTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>File Name</th>
+          <th>Type</th>
+          <th>Objects</th>
+          <th>Avg Confidence</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>{{ r.file_name }}</td>
+          <td>
+            {% if r.detection_type == 'image' %}<span class="badge bg-primary"><i class="bi bi-image"></i> Image</span>
+            {% elif r.detection_type == 'video' %}<span class="badge bg-success"><i class="bi bi-camera-video"></i> Video</span>
+            {% else %}<span class="badge bg-warning text-dark"><i class="bi bi-webcam"></i> Webcam</span>
+            {% endif %}
+          </td>
+          <td>{{ r.object_count }}</td>
+          <td>{{ (r.avg_confidence * 100) | round(1) }}%</td>
+          <td>{{ r.detection_date }}</td>
+          <td class="d-flex gap-1">
+            <a href="{{ url_for('result', detection_id=r.id) }}" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+            <form method="POST" action="{{ url_for('delete_history', detection_id=r.id) }}" onsubmit="return confirm('Delete this record?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-secondary text-center py-5 mb-0">No detection history yet. Run a detection to see it here.</p>
+  {% endif %}
+</div>
+{% endblock %}

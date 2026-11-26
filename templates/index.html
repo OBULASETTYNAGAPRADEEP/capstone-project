@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Home - AI Object Detection System{% endblock %}
+
+{% block content %}
+<div class="hero-section viewfinder text-center rounded-3 p-5 mb-5">
+  <span class="vf-tr"></span><span class="vf-br"></span>
+  <p class="eyebrow mb-2">model: yolov11 &middot; classes: 3 &middot; mode: image / video / webcam</p>
+  <h1 class="display-5 fw-bold mb-3">Real-Time Object Detection</h1>
+  <p class="lead text-secondary mb-4">
+    Detect <strong>Laptops</strong>, <strong>Mobile Phones</strong>, and <strong>Water Bottles</strong>
+    in images, videos, or live webcam streams using deep learning (YOLOv11 / YOLOv8).
+  </p>
+  {% if session.user_id %}
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg px-4 me-2"><i class="bi bi-speedometer2"></i> Go to Dashboard</a>
+  {% else %}
+    <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-4 me-2"><i class="bi bi-box-arrow-in-right"></i> Login to Get Started</a>
+    <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg px-4">Create Account</a>
+  {% endif %}
+</div>
+
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="card feature-card viewfinder h-100 text-center p-4">
+      <span class="vf-tr"></span><span class="vf-br"></span>
+      <i class="bi bi-laptop display-4 text-primary mb-3"></i>
+      <h5 class="fw-bold">Laptop Detection</h5>
+      <p class="text-secondary">Accurately locate laptops in any scene with bounding boxes and confidence scores.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card feature-card viewfinder h-100 text-center p-4">
+      <span class="vf-tr"></span><span class="vf-br"></span>
+      <i class="bi bi-phone display-4 text-primary mb-3"></i>
+      <h5 class="fw-bold">Mobile Phone Detection</h5>
+      <p class="text-secondary">Detect mobile phones in real time from images, videos, or a live camera feed.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card feature-card viewfinder h-100 text-center p-4">
+      <span class="vf-tr"></span><span class="vf-br"></span>
+      <i class="bi bi-cup-straw display-4 text-primary mb-3"></i>
+      <h5 class="fw-bold">Water Bottle Detection</h5>
+      <p class="text-secondary">Identify water bottles with high precision, even in cluttered environments.</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 align-items-center mb-4">
+  <div class="col-lg-6">
+    <h3 class="fw-bold mb-3"><i class="bi bi-stars text-primary"></i> Key Features</h3>
+    <ul class="list-group list-group-flush custom-list">
+      <li class="list-group-item"><i class="bi bi-check-circle-fill text-success"></i> Image, Video &amp; Live Webcam Detection</li>
+      <li class="list-group-item"><i class="bi bi-check-circle-fill text-success"></i> Bounding Boxes with Confidence Scores</li>
+      <li class="list-group-item"><i class="bi bi-check-circle-fill text-success"></i> Detection History with CSV Export</li>
+      <li class="list-group-item"><i class="bi bi-check-circle-fill text-success"></i> Dark Mode &amp; Fully Responsive UI</li>
+      <li class="list-group-item"><i class="bi bi-check-circle-fill text-success"></i> Model Statistics Dashboard</li>
+    </ul>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-4 tech-card">
+      <h5 class="fw-bold mb-3"><i class="bi bi-tools text-primary"></i> Technology Stack</h5>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge tech-badge">Python</span>
+        <span class="badge tech-badge">Flask</span>
+        <span class="badge tech-badge">YOLOv11 / YOLOv8</span>
+        <span class="badge tech-badge">OpenCV</span>
+        <span class="badge tech-badge">Ultralytics</span>
+        <span class="badge tech-badge">SQLite</span>
+        <span class="badge tech-badge">Bootstrap 5</span>
+        <span class="badge tech-badge">JavaScript</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,321 @@
+/* =====================================================================
+   style.css
+   "Detection Console" visual identity for the Object Detection System.
+
+   Design language: a real-time monitoring console, not a generic SaaS
+   dashboard. Corner-bracket "viewfinder" frames on hero/feature surfaces
+   echo a camera reticle; monospace telemetry type carries labels, badges
+   and stats; a cyan scan accent + amber alert accent stand in for the
+   two states a detector actually reports (confirmed / flagged).
+   Supports dark mode (default, "night" console) and a light mode toggle.
+===================================================================== */
+
+:root {
+  --bg-primary: #0a0e16;
+  --bg-secondary: #0f1420;
+  --bg-card: #121927;
+  --text-primary: #e6ebf5;
+  --text-secondary: #8992a8;
+  --border-color: #232c40;
+  --accent: #22d3c8;      /* scan cyan -- confirmed detections */
+  --accent-rgb: 34, 211, 200;
+  --alert: #ffb020;       /* amber -- flags / unverified */
+  --alert-rgb: 255, 176, 32;
+  --font-display: 'IBM Plex Mono', 'SFMono-Regular', Menlo, monospace;
+  --font-body: 'Inter', 'Segoe UI', -apple-system, sans-serif;
+}
+
+[data-bs-theme="light"] {
+  --bg-primary: #f2f4f8;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --text-primary: #131a27;
+  --text-secondary: #5b6478;
+  --border-color: #dde2ec;
+  --accent: #0e9c92;
+  --accent-rgb: 14, 156, 146;
+  --alert: #b5750a;
+  --alert-rgb: 181, 117, 10;
+}
+
+body {
+  background-color: var(--bg-primary);
+  background-image:
+    linear-gradient(rgba(var(--accent-rgb), 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent-rgb), 0.035) 1px, transparent 1px);
+  background-size: 34px 34px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-body); letter-spacing: -0.01em; }
+
+/* ---------------- Eyebrow / telemetry labels ---------------- */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.eyebrow::before { content: "// "; color: var(--text-secondary); }
+
+/* ---------------- Navbar ---------------- */
+.navbar-custom {
+  background-color: rgba(15, 20, 32, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-color);
+}
+[data-bs-theme="light"] .navbar-custom { background-color: rgba(255, 255, 255, 0.92); }
+.navbar-custom .navbar-brand {
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.navbar-custom .navbar-brand .brand-accent { color: var(--accent); }
+.brand-status {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--alert);
+  border: 1px solid rgba(var(--alert-rgb), 0.4);
+  border-radius: 20px;
+  padding: 2px 9px 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--alert);
+  box-shadow: 0 0 6px var(--alert);
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+.navbar-custom .nav-link {
+  color: var(--text-secondary) !important;
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+.navbar-custom .nav-link:hover { color: var(--accent) !important; }
+
+/* ---------------- Buttons ---------------- */
+.btn-primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #06110f;
+  font-weight: 600;
+}
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  filter: brightness(1.1);
+  color: #06110f;
+}
+.btn-outline-light { border-color: var(--border-color); color: var(--text-primary); }
+.text-primary { color: var(--accent) !important; }
+
+/* ---------------- Cards ---------------- */
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text-primary);
+}
+
+.feature-card, .stat-card, .tech-card, .action-card, .auth-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.feature-card:hover, .action-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--accent-rgb), 0.4);
+  box-shadow: 0 10px 28px rgba(var(--accent-rgb), 0.14);
+}
+.stat-card { border-left: 3px solid var(--accent); }
+
+/* ---------------- Viewfinder frame (signature element) ----------------
+   Corner brackets, like a camera's autofocus reticle, on the hero and
+   feature surfaces -- ties every "detection surface" back to the
+   product's actual UI (bounding boxes on a video feed). */
+.viewfinder {
+  position: relative;
+}
+.viewfinder::before, .viewfinder::after,
+.viewfinder .vf-tr, .viewfinder .vf-br {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  opacity: 0.85;
+}
+.viewfinder::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.viewfinder::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+.viewfinder .vf-tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+.viewfinder .vf-br { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+
+/* ---------------- Hero ---------------- */
+.hero-section {
+  position: relative;
+  background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.10), rgba(var(--accent-rgb), 0.015) 60%);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+.hero-section::before {
+  /* scanning sweep */
+  content: "";
+  position: absolute;
+  top: 0; left: -30%;
+  width: 30%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.10), transparent);
+  animation: scan-sweep 6s ease-in-out infinite;
+}
+@keyframes scan-sweep {
+  0% { left: -30%; }
+  50% { left: 100%; }
+  100% { left: 100%; }
+}
+.hero-section > * { position: relative; z-index: 1; }
+
+/* ---------------- Tech badges ---------------- */
+.tech-badge {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  padding: 7px 12px;
+  font-weight: 500;
+  font-size: 0.78rem;
+  border-radius: 6px;
+}
+
+.custom-list .list-group-item {
+  background-color: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+/* ---------------- Upload dropzone ---------------- */
+.upload-dropzone {
+  border: 2px dashed var(--border-color);
+  border-radius: 10px;
+  padding: 45px 20px;
+  text-align: center;
+  cursor: pointer;
+  background-color: var(--bg-primary);
+  transition: all 0.2s ease;
+}
+.upload-dropzone:hover, .upload-dropzone.dragover {
+  border-color: var(--accent);
+  background-color: rgba(var(--accent-rgb), 0.06);
+}
+
+.preview-image, .preview-video, .result-media {
+  max-height: 420px;
+  width: 100%;
+  object-fit: contain;
+  background: #000;
+  border-radius: 6px;
+}
+
+/* ---------------- Detection confidence readouts ---------------- */
+.confidence-pill {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+/* ---------------- Webcam ---------------- */
+.webcam-canvas {
+  background-color: #000;
+  min-height: 360px;
+  display: none;
+  border-radius: 6px;
+}
+.webcam-canvas.active { display: block; }
+.webcam-placeholder {
+  padding: 80px 20px;
+}
+.detection-list {
+  max-height: 300px;
+  overflow-y: auto;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+}
+
+.detection-list-full {
+  max-height: 640px;
+  overflow-y: auto;
+}
+
+.chart-container {
+  position: relative;
+  height: 280px;
+  width: 100%;
+}
+
+/* ---------------- Loading overlay ---------------- */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 9, 15, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  color: #fff;
+}
+
+/* ---------------- Footer ---------------- */
+.footer-custom {
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+.footer-log {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+/* ---------------- Tables ---------------- */
+.table {
+  color: var(--text-primary);
+}
+.table > :not(caption) > * > * {
+  background-color: transparent;
+  color: var(--text-primary);
+  border-bottom-color: var(--border-color);
+}
+.table thead th {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border-bottom-color: var(--border-color);
+}
+
+/* ---------------- Responsive tweaks ---------------- */
+@media (max-width: 768px) {
+  .hero-section { padding: 2rem 1rem; }
+  .display-5 { font-size: 1.8rem; }
+  .preview-image, .preview-video, .result-media { max-height: 280px; }
+  .viewfinder::before, .viewfinder::after,
+  .viewfinder .vf-tr, .viewfinder .vf-br { width: 16px; height: 16px; }
+}

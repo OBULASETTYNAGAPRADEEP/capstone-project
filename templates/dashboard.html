@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - AI Object Detection System{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="bi bi-speedometer2 text-primary"></i> Dashboard</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3 text-center">
+      <i class="bi bi-collection-fill fs-2 text-primary"></i>
+      <h3 class="fw-bold mt-2 mb-0">{{ stats.total_detections }}</h3>
+      <p class="text-secondary mb-0 small">Total Detections</p>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3 text-center">
+      <i class="bi bi-bounding-box-circles fs-2 text-success"></i>
+      <h3 class="fw-bold mt-2 mb-0">{{ stats.total_objects }}</h3>
+      <p class="text-secondary mb-0 small">Objects Detected</p>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3 text-center">
+      <i class="bi bi-percent fs-2 text-warning"></i>
+      <h3 class="fw-bold mt-2 mb-0">{{ (stats.avg_confidence * 100) | round(1) }}%</h3>
+      <p class="text-secondary mb-0 small">Avg Confidence</p>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3 text-center">
+      <i class="bi bi-camera-reels-fill fs-2 text-info"></i>
+      <h3 class="fw-bold mt-2 mb-0">{{ stats.images + stats.videos + stats.webcam }}</h3>
+      <p class="text-secondary mb-0 small">Sessions Run</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <a href="{{ url_for('upload_image') }}" class="text-decoration-none">
+      <div class="card action-card p-4 h-100 text-center">
+        <i class="bi bi-image fs-1 text-primary mb-2"></i>
+        <h5 class="fw-bold">Image Detection</h5>
+        <p class="text-secondary small mb-0">Upload an image and detect objects</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-lg-4">
+    <a href="{{ url_for('upload_video') }}" class="text-decoration-none">
+      <div class="card action-card p-4 h-100 text-center">
+        <i class="bi bi-camera-video fs-1 text-success mb-2"></i>
+        <h5 class="fw-bold">Video Detection</h5>
+        <p class="text-secondary small mb-0">Upload a video for frame-by-frame detection</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-lg-4">
+    <a href="{{ url_for('webcam') }}" class="text-decoration-none">
+      <div class="card action-card p-4 h-100 text-center">
+        <i class="bi bi-webcam fs-1 text-warning mb-2"></i>
+        <h5 class="fw-bold">Live Webcam</h5>
+        <p class="text-secondary small mb-0">Real-time detection from your camera</p>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary"></i> Recent Detections</h5>
+    <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-primary">View All</a>
+  </div>
+  {% if recent %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>File</th><th>Type</th><th>Objects</th><th>Avg Confidence</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        {% for r in recent %}
+        <tr>
+          <td>{{ r.file_name }}</td>
+          <td><span class="badge bg-secondary">{{ r.detection_type }}</span></td>
+          <td>{{ r.object_count }}</td>
+          <td>{{ (r.avg_confidence * 100) | round(1) }}%</td>
+          <td>{{ r.detection_date }}</td>
+          <td><a href="{{ url_for('result', detection_id=r.id) }}" class="btn btn-sm btn-outline-info">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-secondary text-center py-4 mb-0">No detections yet. Start by uploading an image or video!</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "video": "20260923_093354_video_1_slowed.mp4",
+  "detector_backend": "YOLOv11 (ultralytics)",
+  "tracker_backend": "SORT (Kalman filter + Hungarian IoU assignment)",
+  "embedder_backend": "DINOv2 (facebookresearch/dinov2, ViT-S/14)",
+  "frames_processed": 282,
+  "unique_tracks": 61,
+  "gallery_size": 140,
+  "query_size": 140,
+  "recall_at_k": {
+    "1": 0.37857142857142856,
+    "3": 0.42857142857142855,
+    "5": 0.4357142857142857
+  },
+  "map_reid": 0.39006802282800124
+}

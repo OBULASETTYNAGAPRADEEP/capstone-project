@@ -1,0 +1,32 @@
+# =====================================================================
+# data.yaml
+# Sample dataset configuration for training the custom YOLO model on
+# the 3 target classes: laptop, cell phone (mobile phone), bottle (water bottle)
+#
+# Download source suggestions:
+#   - Roboflow Universe: https://universe.roboflow.com  (search "laptop mobile bottle detection")
+#   - COCO 2017: https://cocodataset.org  (classes: laptop, cell phone, bottle)
+#   - Open Images V7: https://storage.googleapis.com/openimages/web/index.html
+#
+# Folder layout expected (already created under datasets/):
+#   datasets/train/images , datasets/train/labels
+#   datasets/valid/images , datasets/valid/labels
+#   datasets/test/images  , datasets/test/labels
+#
+# Each label .txt file uses standard YOLO format:
+#   <class_id> <x_center> <y_center> <width> <height>   (values normalized 0-1)
+# =====================================================================
+
+path: ./datasets      # dataset root directory
+train: train/images   # train images (relative to 'path')
+val: valid/images      # validation images (relative to 'path')
+test: test/images      # test images (relative to 'path')
+
+# Number of classes
+nc: 3
+
+# Class names (order matters -> class_id 0,1,2)
+names:
+  0: laptop
+  1: cell phone
+  2: bottle

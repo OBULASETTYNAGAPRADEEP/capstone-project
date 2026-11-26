@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} - AI Object Detection System{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <i class="bi bi-exclamation-triangle-fill display-1 text-danger"></i>
+  <h1 class="fw-bold mt-3">Error {{ code }}</h1>
+  <p class="text-secondary fs-5">{{ message }}</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary mt-3"><i class="bi bi-house-fill"></i> Back to Home</a>
+</div>
+{% endblock %}

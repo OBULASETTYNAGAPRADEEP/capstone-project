@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Video Detection - AI Object Detection System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h3 class="fw-bold mb-1"><i class="bi bi-camera-video text-primary"></i> Video Detection</h3>
+      <p class="text-secondary mb-4">Upload a video to detect laptops, mobile phones, and water bottles frame-by-frame.</p>
+
+      <form id="uploadForm" method="POST" enctype="multipart/form-data">
+        <div class="upload-dropzone mb-3" id="dropzone">
+          <i class="bi bi-cloud-arrow-up-fill fs-1 text-primary"></i>
+          <p class="mb-1 fw-semibold">Drag &amp; drop a video here, or click to browse</p>
+          <p class="text-secondary small mb-0">Supported formats: MP4, AVI, MOV, MKV, WEBM (max 200MB)</p>
+          <input type="file" name="file" id="fileInput" accept=".mp4,.avi,.mov,.mkv,.webm" class="form-control d-none" required>
+        </div>
+
+        <div id="previewWrap" class="mb-3 d-none text-center">
+          <video id="previewVideo" class="preview-video rounded-3" controls></video>
+        </div>
+
+        <div class="progress mb-3 d-none" id="progressWrap" style="height: 22px;">
+          <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" id="progressBar" role="progressbar" style="width: 0%">0%</div>
+        </div>
+
+        <div class="alert alert-info small" id="processingNote" style="display:none;">
+          <i class="bi bi-info-circle"></i> Video is being processed frame-by-frame by the AI model.
+          This may take a while depending on video length — please be patient.
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" id="submitBtn">
+          <i class="bi bi-search"></i> Detect Objects in Video
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const previewWrap = document.getElementById('previewWrap');
+const previewVideo = document.getElementById('previewVideo');
+const uploadForm = document.getElementById('uploadForm');
+const progressWrap = document.getElementById('progressWrap');
+const progressBar = document.getElementById('progressBar');
+const submitBtn = document.getElementById('submitBtn');
+const processingNote = document.getElementById('processingNote');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) {
+    fileInput.files = e.dataTransfer.files;
+    showPreview(fileInput.files[0]);
+  }
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) showPreview(fileInput.files[0]);
+});
+
+function showPreview(file) {
+  previewVideo.src = URL.createObjectURL(file);
+  previewWrap.classList.remove('d-none');
+}
+
+uploadForm.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!fileInput.files.length) { alert('Please select a video first.'); return; }
+
+  const formData = new FormData(uploadForm);
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', window.location.href, true);
+
+  progressWrap.classList.remove('d-none');
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Uploading...';
+
+  xhr.upload.onprogress = function (evt) {
+    if (evt.lengthComputable) {
+      const percent = Math.round((evt.loaded / evt.total) * 100);
+      progressBar.style.width = percent + '%';
+      progressBar.textContent = percent + '%';
+      if (percent >= 100) {
+        processingNote.style.display = 'block';
+        showLoadingOverlay('Analyzing video frames with YOLO...');
+      }
+    }
+  };
+
+  xhr.onload = function () {
+    hideLoadingOverlay();
+    if (xhr.status === 200) {
+      document.open();
+      document.write(xhr.responseText);
+      document.close();
+    } else {
+      alert('Upload failed. Please try again.');
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="bi bi-search"></i> Detect Objects in Video';
+    }
+  };
+  xhr.onerror = function () {
+    hideLoadingOverlay();
+    alert('An error occurred during upload.');
+    submitBtn.disabled = false;
+  };
+  xhr.send(formData);
+});
+</script>
+{% endblock %}

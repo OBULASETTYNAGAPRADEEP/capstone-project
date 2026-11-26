@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Live Webcam Detection - AI Object Detection System{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-1"><i class="bi bi-webcam text-primary"></i> Live Webcam Detection</h3>
+<p class="text-secondary mb-4">Real-time detection of laptops, mobile phones, and water bottles using your camera.</p>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-3 position-relative">
+      <video id="video" autoplay playsinline muted class="d-none"></video>
+      <canvas id="outputCanvas" class="webcam-canvas w-100 rounded-3"></canvas>
+      <div id="webcamPlaceholder" class="webcam-placeholder text-center">
+        <i class="bi bi-camera-video-off fs-1 text-secondary"></i>
+        <p class="text-secondary mt-2">Click "Start Camera" to begin live detection</p>
+      </div>
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+        <button id="startBtn" class="btn btn-primary"><i class="bi bi-play-fill"></i> Start Camera</button>
+        <button id="stopBtn" class="btn btn-outline-danger" disabled><i class="bi bi-stop-fill"></i> Stop Camera</button>
+        <button id="captureBtn" class="btn btn-outline-success" disabled><i class="bi bi-save-fill"></i> Save Frame to History</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-list-check"></i> Live Detections</h5>
+      <div id="detectionList" class="detection-list">
+        <p class="text-secondary small">No detections yet.</p>
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between">
+        <span class="text-secondary small">Objects found:</span>
+        <span class="fw-bold" id="objectCount">0</span>
+      </div>
+      <div class="d-flex justify-content-between">
+        <span class="text-secondary small">FPS:</span>
+        <span class="fw-bold" id="fpsCounter">0</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('outputCanvas');
+const ctx = canvas.getContext('2d');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const captureBtn = document.getElementById('captureBtn');
+const detectionList = document.getElementById('detectionList');
+const objectCount = document.getElementById('objectCount');
+const fpsCounter = document.getElementById('fpsCounter');
+const placeholder = document.getElementById('webcamPlaceholder');
+
+let stream = null;
+let running = false;
+let lastFrameTime = Date.now();
+let lastDetections = [];
+let lastAnnotatedImage = null;
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    video.srcObject = stream;
+    placeholder.classList.add('d-none');
+    canvas.classList.add('active');
+    running = true;
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    captureBtn.disabled = false;
+    requestAnimationFrame(processLoop);
+  } catch (err) {
+    alert('Could not access webcam: ' + err.message);
+  }
+}
+
+function stopCamera() {
+  running = false;
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+  }
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+  captureBtn.disabled = true;
+  placeholder.classList.remove('d-none');
+  canvas.classList.remove('active');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+let busy = false;
+async function processLoop() {
+  if (!running) return;
+
+  if (!busy && video.videoWidth > 0) {
+    busy = true;
+    const tmpCanvas = document.createElement('canvas');
+    tmpCanvas.width = video.videoWidth;
+    tmpCanvas.height = video.videoHeight;
+    const tmpCtx = tmpCanvas.getContext('2d');
+    tmpCtx.drawImage(video, 0, 0, tmpCanvas.width, tmpCanvas.height);
+    const dataUrl = tmpCanvas.toDataURL('image/jpeg', 0.7);
+
+    try {
+      const resp = await fetch("{{ url_for('webcam_detect') }}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl })
+      });
+      const data = await resp.json();
+      if (data.image) {
+        const img = new Image();
+        img.onload = () => {
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+        };
+        img.src = data.image;
+        lastAnnotatedImage = data.image;
+        lastDetections = data.detections || [];
+        updateDetectionPanel(lastDetections);
+
+        const now = Date.now();
+        const fps = 1000 / (now - lastFrameTime);
+        lastFrameTime = now;
+        fpsCounter.textContent = fps.toFixed(1);
+      }
+    } catch (e) {
+      console.error('Detection error:', e);
+    }
+    busy = false;
+  }
+
+  if (running) requestAnimationFrame(processLoop);
+}
+
+function updateDetectionPanel(detections) {
+  objectCount.textContent = detections.length;
+  if (!detections.length) {
+    detectionList.innerHTML = '<p class="text-secondary small">No objects detected.</p>';
+    return;
+  }
+  let html = '';
+  detections.forEach(d => {
+    html += `<div class="d-flex justify-content-between align-items-center mb-2">
+      <span><i class="bi bi-bounding-box"></i> ${d.display_name}</span>
+      <span class="badge bg-primary">${(d.confidence * 100).toFixed(1)}%</span>
+    </div>`;
+  });
+  detectionList.innerHTML = html;
+}
+
+captureBtn.addEventListener('click', async () => {
+  if (!lastAnnotatedImage) { alert('No frame captured yet.'); return; }
+  try {
+    const resp = await fetch("{{ url_for('webcam_save') }}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: lastAnnotatedImage, detections: lastDetections })
+    });
+    const data = await resp.json();
+    if (data.success) {
+      alert('Frame saved to detection history!');
+    } else {
+      alert('Failed to save frame: ' + (data.error || 'unknown error'));
+    }
+  } catch (e) {
+    alert('Error saving frame.');
+  }
+});
+
+startBtn.addEventListener('click', startCamera);
+stopBtn.addEventListener('click', stopCamera);
+window.addEventListener('beforeunload', stopCamera);
+</script>
+{% endblock %}

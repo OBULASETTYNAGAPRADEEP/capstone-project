@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Image Detection - AI Object Detection System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h3 class="fw-bold mb-1"><i class="bi bi-image text-primary"></i> Image Detection</h3>
+      <p class="text-secondary mb-4">Upload an image to detect laptops, mobile phones, and water bottles.</p>
+
+      <form id="uploadForm" method="POST" enctype="multipart/form-data">
+        <div class="upload-dropzone mb-3" id="dropzone">
+          <i class="bi bi-cloud-arrow-up-fill fs-1 text-primary"></i>
+          <p class="mb-1 fw-semibold">Drag &amp; drop an image here, or click to browse</p>
+          <p class="text-secondary small mb-0">Supported formats: PNG, JPG, JPEG, BMP, WEBP</p>
+          <input type="file" name="file" id="fileInput" accept=".png,.jpg,.jpeg,.bmp,.webp" class="form-control d-none" required>
+        </div>
+
+        <div id="previewWrap" class="mb-3 d-none text-center">
+          <img id="previewImg" class="img-fluid rounded-3 preview-image" alt="preview">
+        </div>
+
+        <div class="progress mb-3 d-none" id="progressWrap" style="height: 22px;">
+          <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" id="progressBar" role="progressbar" style="width: 0%">0%</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" id="submitBtn">
+          <i class="bi bi-search"></i> Detect Objects
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const previewWrap = document.getElementById('previewWrap');
+const previewImg = document.getElementById('previewImg');
+const uploadForm = document.getElementById('uploadForm');
+const progressWrap = document.getElementById('progressWrap');
+const progressBar = document.getElementById('progressBar');
+const submitBtn = document.getElementById('submitBtn');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) {
+    fileInput.files = e.dataTransfer.files;
+    showPreview(fileInput.files[0]);
+  }
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) showPreview(fileInput.files[0]);
+});
+
+function showPreview(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    previewImg.src = e.target.result;
+    previewWrap.classList.remove('d-none');
+  };
+  reader.readAsDataURL(file);
+}
+
+// Upload with progress bar via XHR (allows tracking upload percentage)
+uploadForm.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!fileInput.files.length) { alert('Please select an image first.'); return; }
+
+  const formData = new FormData(uploadForm);
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', window.location.href, true);
+
+  progressWrap.classList.remove('d-none');
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Uploading...';
+  showLoadingOverlay('Running AI detection model...');
+
+  xhr.upload.onprogress = function (evt) {
+    if (evt.lengthComputable) {
+      const percent = Math.round((evt.loaded / evt.total) * 100);
+      progressBar.style.width = percent + '%';
+      progressBar.textContent = percent + '%';
+    }
+  };
+
+  xhr.onload = function () {
+    hideLoadingOverlay();
+    if (xhr.status === 200) {
+      document.open();
+      document.write(xhr.responseText);
+      document.close();
+    } else {
+      alert('Upload failed. Please try again.');
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="bi bi-search"></i> Detect Objects';
+    }
+  };
+  xhr.onerror = function () {
+    hideLoadingOverlay();
+    alert('An error occurred during upload.');
+    submitBtn.disabled = false;
+  };
+  xhr.send(formData);
+});
+</script>
+{% endblock %}

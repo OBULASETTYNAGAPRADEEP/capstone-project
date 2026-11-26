@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Detection Result - Object Detect AI{% endblock %}
+
+{% block content %}
+<p class="eyebrow mb-2">detection result</p>
+<h3 class="fw-bold mb-4"><i class="bi bi-check-circle-fill text-success"></i> Detection Result</h3>
+
+{% set out_filename = detection.output_path.split('/')[-1].split('\\')[-1] %}
+
+<!-- Media preview, full width -->
+<div class="card p-3 text-center mb-4 viewfinder">
+  <span class="vf-tr"></span><span class="vf-br"></span>
+  {% if detection.detection_type == 'video' %}
+    <video controls class="result-media rounded-3 mx-auto" style="max-width: 900px;">
+      <source src="{{ url_for('serve_output_video', filename=out_filename) }}" type="video/mp4">
+    </video>
+  {% else %}
+    <img src="{{ url_for('serve_output_image', filename=out_filename) }}" class="result-media rounded-3 mx-auto d-block" style="max-width: 900px;" alt="Detection result">
+  {% endif %}
+  <p class="small text-secondary footer-log mt-2 mb-3">{{ detection.file_name }}</p>
+  <a href="{{ url_for('download_result', detection_type=detection.detection_type, filename=out_filename) }}"
+     class="btn btn-primary px-4">
+    <i class="bi bi-download"></i> Download Result
+  </a>
+</div>
+
+<!-- Stat strip -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card p-3 h-100">
+      <div class="text-secondary small"><i class="bi bi-tag"></i> Type</div>
+      <div class="fs-5 fw-bold text-capitalize">{{ detection.detection_type }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card p-3 h-100">
+      <div class="text-secondary small"><i class="bi bi-bounding-box"></i> Objects Found</div>
+      <div class="fs-5 fw-bold">{{ detection.object_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card p-3 h-100">
+      <div class="text-secondary small"><i class="bi bi-graph-up"></i> Avg Confidence</div>
+      <div class="fs-5 fw-bold text-primary">{{ (detection.avg_confidence * 100) | round(1) }}%</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card p-3 h-100">
+      <div class="text-secondary small"><i class="bi bi-calendar3"></i> Date</div>
+      <div class="fs-6 fw-bold">{{ detection.detection_date }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Objects list + charts -->
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-3 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-bounding-box"></i> Detected Objects</h5>
+      {% if objects %}
+        <div class="detection-list-full">
+          {% for obj in objects %}
+          <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+            <span><i class="bi bi-tag-fill text-primary"></i> {{ obj.display_name or (display_names.get(obj.label, obj.label)) }}</span>
+            <span class="confidence-pill">{{ (obj.confidence * 100) | round(1) }}%</span>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-secondary small mb-0">No target objects (laptop / mobile phone / water bottle) detected.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if objects %}
+  <div class="col-lg-8">
+    <div class="card p-3 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill"></i> Confidence by Detection</h5>
+      <div class="chart-container">
+        <canvas id="perDetectionChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill"></i> Average Confidence by Class</h5>
+      <div class="chart-container">
+        <canvas id="perClassChart"></canvas>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if objects %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+if (typeof Chart === 'undefined') {
+  console.error('Chart.js failed to load from CDN.');
+  document.getElementById('perDetectionChart').outerHTML = '<p class="text-secondary small mb-0">Chart library failed to load (check network/console).</p>';
+  document.getElementById('perClassChart').outerHTML = '<p class="text-secondary small mb-0">Chart library failed to load (check network/console).</p>';
+} else {
+const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#22d3c8';
+const alert = getComputedStyle(document.documentElement).getPropertyValue('--alert').trim() || '#ffb020';
+const gridColor = 'rgba(255,255,255,0.08)';
+const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#8992a8';
+
+Chart.defaults.color = textColor;
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+const perDetectionLabels = {{ objects | map(attribute='display_name') | list | tojson }};
+const perDetectionValues = {{ objects | map(attribute='confidence') | map('float') | list | tojson }}.map(v => v * 100);
+
+new Chart(document.getElementById('perDetectionChart'), {
+  type: 'bar',
+  data: {
+    labels: perDetectionLabels.map((l, i) => `${l} ${i + 1}`),
+    datasets: [{ label: 'Confidence (%)', data: perDetectionValues, backgroundColor: accent, borderRadius: 4 }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, max: 100, grid: { color: gridColor } },
+      x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 40, minRotation: 0, font: { size: 10 } } }
+    }
+  }
+});
+
+const classStats = {{ class_stats | tojson }};
+new Chart(document.getElementById('perClassChart'), {
+  type: 'bar',
+  data: {
+    labels: classStats.map(c => `${c.label} (${c.count})`),
+    datasets: [{ label: 'Avg Confidence (%)', data: classStats.map(c => c.avg_confidence), backgroundColor: alert, borderRadius: 4 }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { beginAtZero: true, max: 100, grid: { color: gridColor } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+}
+</script>
+{% endif %}
+{% endblock %}
